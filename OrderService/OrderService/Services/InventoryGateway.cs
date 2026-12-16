@@ -1,4 +1,4 @@
-﻿using Grpc.Core;
+using Grpc.Core;
 using InventoryService.Protos;
 
 namespace OrderService.Services;
@@ -50,6 +50,19 @@ public class InventoryGateway
 
     public Task<GatewayResult> ReleaseAsync(string txId) =>
         Call(async () => await _client.ReleaseAsync(new ReleaseRequest { TransactionId = txId }));
+
+    public async Task<GatewayResult> GetAvailabilityAsync(string resourceId)
+    {
+        try
+        {
+            var reply = await _client.GetAvailabilityAsync(new ResourceRequest { ResourceId = resourceId });
+            return new(true, 200, "OK", reply.Available);
+        }
+        catch (RpcException ex)
+        {
+            return Map(ex);
+        }
+    }
 
     public async Task ResetAsync() => await _client.ResetAsync(new ResetRequest());
 }
