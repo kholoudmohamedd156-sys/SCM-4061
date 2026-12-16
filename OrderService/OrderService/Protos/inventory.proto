@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+option csharp_namespace = "InventoryService.Protos";
+
+package inventory;
+
+service Stock {
+  rpc GetAvailability (ResourceRequest) returns (AvailabilityReply);
+  rpc Reserve (ReserveRequest) returns (ChangeReply);
+  rpc Adjust (AdjustRequest) returns (ChangeReply);
+  rpc Release (ReleaseRequest) returns (ChangeReply);
+  rpc Reset (ResetRequest) returns (ResetReply);
+}
+
+message ResourceRequest { string resource_id = 1; }
+message AvailabilityReply { string resource_id = 1; int32 available = 2; }
+message ReserveRequest { string transaction_id = 1; string resource_id = 2; int32 quantity = 3; }
+message AdjustRequest { string transaction_id = 1; int32 new_quantity = 2; }
+message ReleaseRequest { string transaction_id = 1; }
+message ChangeReply { int32 remaining = 1; }
+message ResetRequest {}
+message ResetReply {}
