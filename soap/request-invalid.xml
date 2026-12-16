@@ -1,0 +1,7 @@
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:av="http://scm4061/availability">
+  <soap:Body>
+    <av:GetAvailability>
+      <av:resourceId>WRONG</av:resourceId>
+    </av:GetAvailability>
+  </soap:Body>
+</soap:Envelope>

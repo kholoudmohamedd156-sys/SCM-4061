@@ -15,6 +15,7 @@ var inventoryUrl = builder.Configuration["Inventory:GrpcUrl"] ?? "http://localho
 builder.Services.AddSingleton(new Stock.StockClient(GrpcChannel.ForAddress(inventoryUrl)));
 builder.Services.AddSingleton<OrderStore>();
 builder.Services.AddSingleton<InventoryGateway>();
+builder.Services.AddTransient<AvailabilityService>();
 
 builder.Services.AddServiceModelServices();
 builder.Services.AddServiceModelMetadata();
