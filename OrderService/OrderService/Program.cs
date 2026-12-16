@@ -1,12 +1,36 @@
-﻿using CoreWCF;
+﻿using System.Text;
+using CoreWCF;
 using CoreWCF.Configuration;
 using CoreWCF.Description;
 using Grpc.Net.Client;
 using InventoryService.Protos;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using OrderService.Services;
 using OrderService.Soap;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrEmpty(jwtKey) || jwtKey.Length < 32)
+    throw new InvalidOperationException("Set Jwt__Key (at least 32 characters).");
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+            ValidateIssuerSigningKey = true,
+            RequireExpirationTime = true,
+            ClockSkew = TimeSpan.Zero,
+            RoleClaimType = "role"
+        };
+    });
+builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
@@ -15,6 +39,7 @@ var inventoryUrl = builder.Configuration["Inventory:GrpcUrl"] ?? "http://localho
 builder.Services.AddSingleton(new Stock.StockClient(GrpcChannel.ForAddress(inventoryUrl)));
 builder.Services.AddSingleton<OrderStore>();
 builder.Services.AddSingleton<InventoryGateway>();
+builder.Services.AddSingleton<WebSocketHub>();
 builder.Services.AddTransient<AvailabilityService>();
 
 builder.Services.AddServiceModelServices();
@@ -23,10 +48,9 @@ builder.Services.AddSingleton<IServiceBehavior, UseRequestHeadersForMetadataAddr
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+app.UseWebSockets();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseServiceModel(serviceBuilder =>
 {
@@ -38,5 +62,8 @@ app.UseServiceModel(serviceBuilder =>
     metadata.HttpGetEnabled = true;
 });
 
+app.MapOpenApi();
 app.MapControllers();
+app.Map("/ws", WebSocketEndpoint.HandleAsync).RequireAuthorization();
+
 app.Run();
