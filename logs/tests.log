@@ -1,0 +1,49 @@
+﻿
+== JWT and roles ==
+PASS  Missing token -> 401
+PASS  Valid token -> 200
+PASS  Bad signature -> 401
+PASS  Expired token -> 401
+PASS  Wrong issuer -> 401
+PASS  Wrong audience -> 401
+PASS  User PUT -> 403
+PASS  User DELETE -> 403
+
+== REST CRUD, business rule, capacity ==
+PASS  R1 leaving 1 unit -> 409
+PASS  State unchanged (4081)
+PASS  R2 over capacity -> 409
+PASS  State unchanged (4086)
+PASS  Quantity 0 -> 400
+PASS  Unknown resource -> 400
+PASS  R1 leaving exactly 2 -> 201
+PASS  Remaining is 2
+PASS  GET by id -> 200
+PASS  PUT breaking rule -> 409
+PASS  State unchanged (2)
+PASS  PUT valid -> 200
+PASS  Remaining is 4076
+PASS  DELETE -> 204
+PASS  Capacity released (4081)
+PASS  Second DELETE -> 409
+PASS  No double release (4081)
+PASS  Unknown order -> 404
+
+== SOAP ==
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm4061/availability"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Available>4078</Available><ResourceId>4061-R1</ResourceId></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
+PASS  Response reflects REST order (4078)
+<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><s:Fault><faultcode>s:InvalidResource</faultcode><faultstring xml:lang="en-US">Unknown resource 'WRONG'</faultstring></s:Fault></s:Body></s:Envelope>
+PASS  Invalid resource -> SOAP Fault
+
+== WebSocket ==
+PASS  Handshake without token rejected
+PASS  Invalid subscription -> error
+PASS  Subscription acknowledged
+{"type":"event","transactionId":"1","resourceId":"4061-R1","eventType":"OrderCreated","remaining":4078}
+PASS  OrderCreated event, remaining 4078
+{"type":"event","transactionId":"1","resourceId":"4061-R1","eventType":"OrderUpdated","remaining":4076}
+PASS  OrderUpdated event, remaining 4076
+{"type":"event","transactionId":"1","resourceId":"4061-R1","eventType":"OrderCancelled","remaining":4081}
+PASS  OrderCancelled event, remaining 4081
+
+Passed: 34  Failed: 0
