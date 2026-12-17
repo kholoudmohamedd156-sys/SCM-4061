@@ -1,0 +1,7 @@
+﻿HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 17 Dec 2026 23:22:18 GMT
+Server: Kestrel
+Transfer-Encoding: chunked
+
+{"id":"1","resourceId":"4061-R1","quantity":3,"customer":"Ali","status":"Active","createdAt":"2026-12-17T23:08:03.0416431Z"}

@@ -1,0 +1,3 @@
+﻿CONTAINER ID   IMAGE                    COMMAND                  CREATED          STATUS          PORTS                                         NAMES
+d4d1e96b4f37   scm-order-4061:1.0       "dotnet OrderServiceΓÇª"   15 minutes ago   Up 15 minutes   0.0.0.0:5001->5001/tcp, [::]:5001->5001/tcp   order
+d8c47e0ca1ee   scm-inventory-4061:1.0   "dotnet InventorySerΓÇª"   15 minutes ago   Up 15 minutes   5002/tcp                                      inventory

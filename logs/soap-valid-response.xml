@@ -1,0 +1,1 @@
+﻿<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body><GetAvailabilityResponse xmlns="http://scm4061/availability"><GetAvailabilityResult xmlns:i="http://www.w3.org/2001/XMLSchema-instance"><Available>4078</Available><ResourceId>4061-R1</ResourceId></GetAvailabilityResult></GetAvailabilityResponse></s:Body></s:Envelope>
