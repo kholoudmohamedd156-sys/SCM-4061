@@ -49,6 +49,8 @@ builder.Services.AddSingleton<IServiceBehavior, UseRequestHeadersForMetadataAddr
 var app = builder.Build();
 
 app.UseWebSockets();
+app.UseDefaultFiles();   // serves wwwroot/index.html (Swagger UI)
+app.UseStaticFiles();    // serves wwwroot/openapi.yaml
 app.UseAuthentication();
 app.UseAuthorization();
 
