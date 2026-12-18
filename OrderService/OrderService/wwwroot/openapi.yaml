@@ -1,0 +1,170 @@
+openapi: 3.0.3
+info:
+  title: SCM-4061 Order Service (Retail - Order / Inventory)
+  version: 1.0.0
+  description: |
+    REST API of Service A (Order Service). Availability is owned by Service B (Inventory Service, gRPC).
+    Resources: `4061-R1` (4081 units, at least 2 must remain), `4061-R2` (4086), `4061-R3` (4091).
+    All calls need a JWT (HS256, issuer `scm-4061-auth`, audience `scm-4061-api`). PUT, DELETE and reset need role `admin`.
+    Other interfaces on the same port: SOAP (`/soap/availability?wsdl`, read-only availability) and WebSocket (`/ws`, JWT in the handshake).
+servers:
+  - url: http://localhost:5001
+    description: Local development only (use port-forward in Kubernetes)
+security:
+  - bearerAuth: []
+paths:
+  /api/orders:
+    get:
+      summary: List all orders
+      responses:
+        '200':
+          description: All orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      summary: Create an order (reserves stock through gRPC)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateOrderRequest' }
+            examples:
+              valid:
+                summary: Valid order
+                value: { resourceId: 4061-R1, quantity: 3, customer: Ali }
+              leavesTooLittle:
+                summary: Would leave fewer than 2 units of R1
+                value: { resourceId: 4061-R1, quantity: 4080, customer: Ali }
+      responses:
+        '201':
+          description: Created
+          headers:
+            Location: { schema: { type: string }, example: /api/orders/1 }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+              example:
+                id: "1"
+                resourceId: 4061-R1
+                quantity: 3
+                customer: Ali
+                status: Active
+                createdAt: "2026-12-16T12:00:00Z"
+        '400':
+          description: Validation error or unknown resource
+          content:
+            application/json:
+              example: { error: quantity must be greater than 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: Insufficient capacity or business rule (R1 must keep at least 2 units)
+          content:
+            application/json:
+              example: { error: "Insufficient capacity: available=4081, requested=4080, must retain at least 2" }
+        '503':
+          description: Inventory service unavailable; nothing was created
+          content:
+            application/json:
+              example: { error: Inventory service is unavailable }
+  /api/orders/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+        example: "1"
+    get:
+      summary: Get an order by ID
+      responses:
+        '200':
+          description: The order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Not found
+          content:
+            application/json:
+              example: { error: "Order '99' not found" }
+    put:
+      summary: Change the quantity (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateOrderRequest' }
+            example: { quantity: 5 }
+      responses:
+        '200':
+          description: Updated order
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '400': { description: Invalid quantity }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Order not found }
+        '409': { description: Order cancelled, insufficient capacity or business rule violated }
+        '503': { description: Inventory service unavailable; order unchanged }
+    delete:
+      summary: Cancel an order and release its stock (admin only)
+      responses:
+        '204': { description: Cancelled }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { description: Order not found }
+        '409':
+          description: Already cancelled (stock is never released twice)
+          content:
+            application/json:
+              example: { error: Order is already cancelled }
+        '503': { description: Inventory service unavailable; order unchanged }
+  /api/admin/reset:
+    post:
+      summary: Reset orders and capacities to the initial data (admin only)
+      responses:
+        '200':
+          description: Reset done
+          content:
+            application/json:
+              example: { message: Data reset to initial values }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: Missing, invalid or expired token
+    Forbidden:
+      description: Valid token but the role is not admin
+  schemas:
+    Order:
+      type: object
+      properties:
+        id: { type: string, example: "1" }
+        resourceId: { type: string, example: 4061-R1 }
+        quantity: { type: integer, example: 3 }
+        customer: { type: string, example: Ali }
+        status: { type: string, enum: [Active, Cancelled] }
+        createdAt: { type: string, format: date-time }
+    CreateOrderRequest:
+      type: object
+      required: [resourceId, quantity, customer]
+      properties:
+        resourceId: { type: string, example: 4061-R1 }
+        quantity: { type: integer, minimum: 1, example: 3 }
+        customer: { type: string, example: Ali }
+    UpdateOrderRequest:
+      type: object
+      required: [quantity]
+      properties:
+        quantity: { type: integer, minimum: 1, example: 5 }
