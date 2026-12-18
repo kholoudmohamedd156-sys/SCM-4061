@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inventory-service
+  namespace: scm-4061
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: inventory-service }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: { app: inventory-service }
+    spec:
+      containers:
+        - name: inventory-service
+          image: scm-inventory-4061:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5002
+          readinessProbe:
+            tcpSocket: { port: 5002 }
+            initialDelaySeconds: 3
+            periodSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inventory-service
+  namespace: scm-4061
+spec:
+  type: ClusterIP
+  selector: { app: inventory-service }
+  ports:
+    - name: grpc
+      port: 5002
+      targetPort: 5002

@@ -1,0 +1,162 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218213329
+Username: DESKTOP-9F34HB7\PC
+RunAs User: DESKTOP-9F34HB7\PC
+Configuration Name: 
+Machine: DESKTOP-9F34HB7 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 9564
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\task6b-k8s.txt
+PS D:\SCM-4061> kubectl config current-context
+
+PS D:\SCM-4061> kubectl get nodes
+
+PS D:\SCM-4061> kind load docker-image scm-order-4061:1.0 scm-inventory-4061:1.0 --name scm-4061
+
+PS D:\SCM-4061> kubectl apply -f k8s/namespace.yaml
+
+PS D:\SCM-4061> kubectl -n scm-4061 create secret generic scm-jwt --from-literal=Jwt__Key="$env:Jwt__Key"
+
+PS D:\SCM-4061> kubectl apply -f k8s/inventory.yaml -f k8s/order.yaml
+
+PS D:\SCM-4061> kubectl -n scm-4061 rollout status deployment/inventory-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 rollout status deployment/order-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 get pods,svc
+
+PS D:\SCM-4061> kubectl -n scm-4061 delete deployment inventory order
+
+PS D:\SCM-4061> kubectl -n scm-4061 delete service inventory order
+
+PS D:\SCM-4061> kubectl -n scm-4061 get pods,svc
+
+PS D:\SCM-4061> Start-Process powershell -ArgumentList "-NoExit","-Command","kubectl -n scm-4061 port-forward svc/order-service 5101:5001"
+PS D:\SCM-4061> $token = .\scripts\New-Token.ps1 -Role admin
+PS D:\SCM-4061> curl.exe -s -X POST http://localhost:5101/api/admin/reset -H "Authorization: Bearer $token"
+{"error":"Inventory service is unavailable"}
+PS D:\SCM-4061> curl.exe -s -i -X POST http://localhost:5101/api/orders -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "@tests/order-ok.json"
+{"error":"Inventory service is unavailable"}
+PS D:\SCM-4061> kubectl -n scm-4061 get endpoints
+
+PS D:\SCM-4061> kubectl -n scm-4061 logs deployment/order-service --tail=30
+
+PS D:\SCM-4061> kubectl -n scm-4061 logs deployment/inventory-service --tail=15
+
+PS D:\SCM-4061> kubectl -n scm-4061 exec deployment/order-service -- printenv Inventory__GrpcUrl
+
+PS D:\SCM-4061> kubectl -n kube-system get pods
+
+PS D:\SCM-4061> kubectl -n scm-4061 run nettest --rm -i --restart=Never --image=busybox:1.36 -- sh -c "nslookup inventory-service.scm-4061.svc.cluster.local; nc -zv -w 3 inventory-service 5002"
+
+PS D:\SCM-4061> kubectl -n kube-system logs kindnet-bk4lq --tail=15
+
+PS D:\SCM-4061> kubectl -n kube-system logs kube-proxy-wfp9c --tail=15
+
+PS D:\SCM-4061> docker info --format "{{.OSType}}/{{.Architecture}}"
+
+PS D:\SCM-4061> docker image inspect kindest/node:v1.37.0 --format "{{.Os}}/{{.Architecture}}"
+
+PS D:\SCM-4061> kind version
+
+PS D:\SCM-4061> kind delete cluster --name scm-4061
+
+PS D:\SCM-4061> kind create cluster --name scm-4061
+
+PS D:\SCM-4061> kubectl -n kube-system get pods
+
+PS D:\SCM-4061> kubectl -n kube-system get pods
+
+PS D:\SCM-4061> kind load docker-image scm-order-4061:1.0 scm-inventory-4061:1.0 --name scm-4061
+
+PS D:\SCM-4061> kubectl apply -f k8s/namespace.yaml
+
+PS D:\SCM-4061> kubectl -n scm-4061 create secret generic scm-jwt --from-literal=Jwt__Key="$env:Jwt__Key"
+
+PS D:\SCM-4061> kubectl apply -f k8s/inventory.yaml -f k8s/order.yaml
+
+PS D:\SCM-4061> kubectl -n scm-4061 rollout status deployment/inventory-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 rollout status deployment/order-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 get pods,svc
+
+PS D:\SCM-4061> Start-Process powershell -ArgumentList "-NoExit","-Command","kubectl -n scm-4061 port-forward svc/order-service 5101:5001"
+PS D:\SCM-4061> Start-Sleep 4
+PS D:\SCM-4061> $token = .\scripts\New-Token.ps1 -Role admin
+PS D:\SCM-4061> curl.exe -s -X POST http://localhost:5101/api/admin/reset -H "Authorization: Bearer $token"
+{"message":"Data reset to initial values"}
+PS D:\SCM-4061> curl.exe -s -i -X POST http://localhost:5101/api/orders -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "@tests/order-ok.json"
+ive","createdAt":"2026-12-18T19:56:39.8525895Z"}
+PS D:\SCM-4061> kubectl -n scm-4061 get pods
+
+PS D:\SCM-4061> docker tag scm-order-4061:1.0 scm-order-4061:1.1
+
+PS D:\SCM-4061> kind load docker-image scm-order-4061:1.1 --name scm-4061
+
+PS D:\SCM-4061> kubectl -n scm-4061 set image deployment/order-service order-service=scm-order-4061:1.1
+
+PS D:\SCM-4061> kubectl -n scm-4061 rollout status deployment/order-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 get pods
+
+PS D:\SCM-4061> kubectl -n scm-4061 rollout history deployment/order-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 delete pod -l app=order-service
+
+PS D:\SCM-4061> kubectl -n scm-4061 get pods
+
+PS D:\SCM-4061> Start-Sleep 8
+PS D:\SCM-4061> kubectl -n scm-4061 get pods
+
+PS D:\SCM-4061> Start-Process powershell -ArgumentList "-NoExit","-Command","kubectl -n scm-4061 port-forward svc/order-service 5101:5001"
+PS D:\SCM-4061> Start-Sleep 4
+PS D:\SCM-4061> $token = .\scripts\New-Token.ps1 -Role admin
+PS D:\SCM-4061> curl.exe -s -X POST http://localhost:5101/api/admin/reset -H "Authorization: Bearer $token"
+
+PS D:\SCM-4061> curl.exe -s -i -X POST http://localhost:5101/api/orders -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "@tests/order-ok.json"
+
+PS D:\SCM-4061> Get-NetTCPConnection -LocalPort 5101 -ErrorAction SilentlyContinue | Select State, OwningProcess
+
+   State OwningProcess
+   ----- -------------
+TimeWait             0
+
+
+PS D:\SCM-4061> Start-Process powershell -ArgumentList "-NoExit","-Command","kubectl -n scm-4061 port-forward svc/order-service 5101:5001"
+PS D:\SCM-4061> Start-Sleep 5$token = .\scripts\New-Token.ps1 -Role admin
+[token removed - dummy JWT printed by a paste mistake]
+At line:1 char:13
++ Start-Sleep 5$token = .\scripts\New-Token.ps1 -Role admin
++             ~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Start-Sleep], ParameterBindingException
+    + FullyQualifiedErrorId : CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.StartSleepCommand
+[token removed]
+At line:1 char:13
++ Start-Sleep 5$token = .\scripts\New-Token.ps1 -Role admin
++             ~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Start-Sleep], Paramete
+   rBindingException
+    + FullyQualifiedErrorId : CannotConvertArgumentNoMessage,Microsoft.Pow
+   erShell.Commands.StartSleepCommand
+
+PS D:\SCM-4061> curl.exe -s -i -X POST http://localhost:5101/api/orders -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "@tests/order-ok.json"Start-Sleep 3
+{"error":"Transaction '1' already has a reservation"}
+PS D:\SCM-4061> $token = .\scripts\New-Token.ps1 -Role admin
+PS D:\SCM-4061> curl.exe -s -i -X POST http://localhost:5101/api/orders -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "@tests/order-ok.json"
+ive","createdAt":"2026-12-18T20:04:04.8314224Z"}
+PS D:\SCM-4061> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261218220537
+**********************

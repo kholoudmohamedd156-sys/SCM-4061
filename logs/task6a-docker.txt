@@ -1,0 +1,64 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218212315
+Username: DESKTOP-9F34HB7\PC
+RunAs User: DESKTOP-9F34HB7\PC
+Configuration Name: 
+Machine: DESKTOP-9F34HB7 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 9564
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is logs\task6a-docker.txt
+PS D:\SCM-4061> docker rm -f inventory-service order-service 2>$null
+
+PS D:\SCM-4061> docker run -d --name inventory-service --network scm-4061-net scm-inventory-4061:1.0
+
+PS D:\SCM-4061> docker run -d --name order-service --network scm-4061-net -p 5001:5001 `
+ -e Inventory__GrpcUrl=http://inventory-service:5002 `
+-e Jwt__Key=$env:Jwt__Key `
+scm-order-4061:1.0
+38211c0164c0f5197433966af4dfdd500d9cfa65da6234097f8cb1a93124e112
+PS D:\SCM-4061> scm-order-4061:1.0
+scm-order-4061:1.0 : The term 'scm-order-4061:1.0' is not recognized as the name of a cmdlet, function, script file, or 
+operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try 
+again.
+At line:1 char:1
++ scm-order-4061:1.0
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (scm-order-4061:1.0:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+scm-order-4061:1.0 : The term 'scm-order-4061:1.0' is not recognized as
+the name of a cmdlet, function, script file, or operable program. Check
+the spelling of the name, or if a path was included, verify that the path
+is correct and try again.
+At line:1 char:1
++ scm-order-4061:1.0
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (scm-order-4061:1.0:String)
+   [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+PS D:\SCM-4061> docker ps
+
+PS D:\SCM-4061> docker logs order-service
+
+PS D:\SCM-4061> docker logs inventory-service
+
+PS D:\SCM-4061> $token = .\scripts\New-Token.ps1 -Role admin
+PS D:\SCM-4061> curl.exe -s -X POST http://localhost:5001/api/admin/reset -H "Authorization: Bearer $token"
+{"message":"Data reset to initial values"}
+PS D:\SCM-4061> curl.exe -s -i -X POST http://localhost:5001/api/orders -H "Authorization: Bearer $token" -H "Content-Type: application/json" -d "@tests/order-ok.json"
+ive","createdAt":"2026-12-18T19:28:46.9825524Z"}
+PS D:\SCM-4061> Stop-Transcript
+**********************
+Windows PowerShell transcript end
+End time: 20261218212928
+**********************
