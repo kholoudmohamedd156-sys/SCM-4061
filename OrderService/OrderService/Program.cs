@@ -5,6 +5,7 @@ using CoreWCF.Description;
 using Grpc.Net.Client;
 using InventoryService.Protos;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.IdentityModel.Tokens;
 using OrderService.Services;
 using OrderService.Soap;
@@ -50,7 +51,9 @@ var app = builder.Build();
 
 app.UseWebSockets();
 app.UseDefaultFiles();   // serves wwwroot/index.html (Swagger UI)
-app.UseStaticFiles();    // serves wwwroot/openapi.yaml
+var contentTypes = new FileExtensionContentTypeProvider();
+contentTypes.Mappings[".yaml"] = "application/yaml";
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = contentTypes });   // serves wwwroot/openapi.yaml
 app.UseAuthentication();
 app.UseAuthorization();
 
