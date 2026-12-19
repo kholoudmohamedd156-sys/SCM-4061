@@ -1,0 +1,156 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261218222624
+Username: DESKTOP-9F34HB7\PC
+RunAs User: DESKTOP-9F34HB7\PC
+Configuration Name: 
+Machine: DESKTOP-9F34HB7 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 9564
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+===== STAGE: 1 source (22:26:24) =====
+commit: d658c42 Add Swagger UI and OpenAPI documentation with examples (Task 1c)
+WARNING: uncommitted changes exist (images are tagged with the last commit)
+
+===== STAGE: 2 build images (22:26:24) =====
+
+
+
+===== STAGE: 3 start test containers (22:26:34) =====
+docker : Error response from daemon: network with name scm-4061-net already exists
+At D:\SCM-4061\scripts\pipeline.ps1:37 char:3
++   docker network create $NET 2>$null | Out-Null
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error response ... already exists:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The underlying connection was closed: The connection was closed unexpectedly."
+services are up and talking to each other
+
+===== STAGE: 4 tests (22:26:38) =====
+
+== JWT ==
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (401) Unauthorized."
+[PASS] no token -> 401
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (401) Unauthorized."
+[PASS] bad signature -> 401
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (401) Unauthorized."
+[PASS] expired token -> 401
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (401) Unauthorized."
+[PASS] wrong audience -> 401
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (401) Unauthorized."
+[PASS] wrong issuer -> 401
+[PASS] valid token -> 200
+
+== REST CRUD ==
+[PASS] POST -> 201
+[PASS] GET by id -> 200
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (404) Not Found."
+[PASS] GET unknown -> 404
+[PASS] PUT (admin) -> 200, qty 5
+[PASS] availability reflects PUT (4086-5=4081)
+[PASS] DELETE (admin) -> 204
+[PASS] capacity released (4086)
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (409) Conflict."
+[PASS] second DELETE -> 409
+[PASS] no double release (still 4086)
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (404) Not Found."
+[PASS] PUT unknown -> 404
+
+== Validation ==
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (400) Bad Request."
+[PASS] quantity 0 -> 400
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (400) Bad Request."
+[PASS] quantity -5 -> 400
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (400) Bad Request."
+[PASS] unknown resource -> 400
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (400) Bad Request."
+[PASS] missing customer -> 400
+[PASS] state unchanged after rejected requests
+
+== Roles ==
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (403) Forbidden."
+[PASS] PUT as non-admin -> 403
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (403) Forbidden."
+[PASS] DELETE as non-admin -> 403
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (403) Forbidden."
+[PASS] reset as non-admin -> 403
+[PASS] order unchanged after 403s
+[PASS] capacity unchanged after 403s (4076)
+
+== Business rule (R1 keeps at least 2) ==
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (409) Conflict."
+[PASS] 4080 of R1 -> 409
+[PASS] state unchanged (4081)
+[PASS] 4079 of R1 -> 201 (boundary, leaves 2)
+[PASS] R1 now has 2
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (409) Conflict."
+[PASS] 1 more of R1 -> 409
+[PASS] still 2
+[PASS] PUT to 4079 -> 200
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (409) Conflict."
+[PASS] PUT to 4080 -> 409
+[PASS] order still 4079
+
+== Insufficient capacity ==
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (409) Conflict."
+[PASS] R2 4087 (> 4086) -> 409
+[PASS] R2 unchanged
+[PASS] R2 4086 -> 201 (rule is only for R1)
+[PASS] R2 is 0
+
+== SOAP ==
+[PASS] SOAP valid -> 200 and reflects REST order (4081)
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "s:InvalidResourceUnknown resource 'WRONG'"
+[PASS] SOAP invalid resource -> Fault
+
+== WebSocket ==
+PS D:\SCM-4061> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Unable to connect to the remote server""
+[PASS] WS handshake without token rejected
+PS D:\SCM-4061> TerminatingError(): "Exception calling "GetResult" with "0" argument(s): "Unable to connect to the remote server""
+[PASS] WS handshake with bad token rejected
+[PASS] WS subscribe -> acknowledgement
+[PASS] WS invalid resource -> error message
+[PASS] WS event after REST create (same connection)
+[PASS] WS event after REST update
+[PASS] WS event after REST cancel
+[PASS] no event for a resource I did not subscribe to
+
+RESULT: 49 passed, 0 failed
+PS D:\SCM-4061> TerminatingError(Invoke-WebRequest): "The remote server returned an error: (503) Server Unavailable."
+[PASS] gRPC down -> 503
+[PASS] no order was created
+[PASS] recovered -> 201
+
+===== STAGE: 5 remove test containers (22:26:53) =====
+
+===== STAGE: 6 load images into kind (scm-4061) (22:26:53) =====
+
+
+===== STAGE: 7 deploy to Kubernetes (scm-4061) (22:27:01) =====
+
+
+
+
+
+
+
+
+
+===== STAGE: 8 verify deployment (22:27:06) =====
+smoke test OK (201): order-service -> inventory-service inside Kubernetes
+##### PIPELINE SUCCEEDED (commit d658c42)
+**********************
+Windows PowerShell transcript end
+End time: 20261218222712
+**********************
